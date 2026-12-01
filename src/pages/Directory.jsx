@@ -7,6 +7,10 @@ import IctSystemsModal from "./IctSystemsModal.jsx";
 export default function Directory() {
   const [ictModalOpen, setIctModalOpen] = useState(false);
 
+  // Extract the first system to render before the intranet card
+  const firstSystem = systems[0];
+  const remainingSystems = systems.slice(1);
+
   return (
     <section className="directory">
       <div className="directory__head">
@@ -16,25 +20,33 @@ export default function Directory() {
 
       <div className="directory__grid-wrap">
         <div className="directory__grid">
-          {systems.map((system) => (
+          {/* 1. First system card from array */}
+          {firstSystem && (
             <SystemCard
-              key={system.acronym}
-              system={system}
+              key={firstSystem.acronym}
+              system={firstSystem}
             />
-          ))}
+          )}
 
+          {/* 2. DOH NIR CHD Intranet card placed second */}
           <SystemCard
             system={{
-              name: "ICT Systems",
-              // acronym: "ICT",
-              description:
-                "IT support, inventory, repairs, and records.",
+              name: "DOH NIR CHD Intranet",
+              description: "Inhouse Systems of the DOH NIR CHD.",
               category: "IT Services",
               icon: "MonitorCog",
             }}
             actionLabel="View Systems"
             onClick={() => setIctModalOpen(true)}
           />
+
+          {/* 3. The rest of the systems from the array */}
+          {remainingSystems.map((system) => (
+            <SystemCard
+              key={system.acronym}
+              system={system}
+            />
+          ))}
         </div>
       </div>
 

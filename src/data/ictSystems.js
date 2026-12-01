@@ -5,31 +5,31 @@
 // icon must be a valid component name exported by lucide-react.
 
 export const ict_systems = [
-  {
-    name: "Daily Time Record System",
-    // acronym: "DTR",
-    description: "Employee attendance records, and daily timekeeping.",
-    category: "Human Resources",
-    icon: "CalendarClock",
-    url: "http://192.168.0.69/dtr/",
-  },
+  // {
+  //   name: "Daily Time Record System",
+  //   // acronym: "DTR",
+  //   description: "Employee attendance records, and daily timekeeping.",
+  //   category: "Human Resources",
+  //   icon: "CalendarClock",
+  //   url: "http://192.168.0.69/dtr/",
+  // },
 
   {
     name: "Inventory Management System",
     // acronym: "IMS",
     description: "Inventory supplies, equipment, and accountability.",
     category: "Supply and Materials Management",
-    icon: "Boxes",
-    url: "http://192.168.10.17:5173/",
+    icon: "SwatchBook",
+    url: "http://192.168.0.185:5173/",
   },
 
   {
-    name: "Technical Assistance Request System",
+    name: "TechDesk",
     // acronym: "TARS",
-    description: "Submit, track, and monitor requests.",
-    category: "ICT Services",
-    icon: "LifeBuoy",
-    url: "https://www.youtube.com/",
+    description: "Technical & Repair Assistance System",
+    category: "IT & Maintenance Services",
+    icon: "Wrench",
+    // url: "https://www.youtube.com/",
   },
 
   {
@@ -37,26 +37,35 @@ export const ict_systems = [
     // acronym: "RARS",
     description: "Repair requests, service tracking, and monitoring of equipments.",
     category: "Maintenance Services",
-    icon: "Wrench",
-    url: "https://sites.google.com/view/nir-intranet/home?authuser=0",
+    icon: "LifeBuoy",
+    // url: "https://sites.google.com/view/nir-intranet/home?authuser=0",
   },
 
-  {
-    name: "Vehicle Management System",
-    // acronym: "VMS",
-    description: "Vehicle requests, trip schedules, assignments, and records.",
-    category: "Fleet and Logistics Management",
-    icon: "Truck",
-    url: "https://www.github.com/",
-  },
-
-  {
-    name: "Repository Management System",
+   {
+    name: "ICT Borrowing App",
     // acronym: "RMS",
-    description: "Repository of official documents, records, and files.",
-    category: "Records Management",
+    description: "Borrow and track ICT Equipments.",
+    category: "Equipment Log",
+    icon: "ExternalLink",
+    url: "https://script.google.com/a/macros/nir.doh.gov.ph/s/AKfycbySBB6eGpqb__cL3TyUT1QYk3x26iWEHZ41AGxbyhCg_tCFyAvAk9KYZaysH5bpZ3miQw/exec",
+  },
+
+  {
+    name: "Document Tracking System",
+    // acronym: "VMS",
+    // description: "Document tracking, version control, and management.",
+    // category: "Fleet and Logistics Management",
+    icon: "Truck",
+    // url: "https://www.github.com/",
+  },
+
+  {
+    name: "DOH NIR Issuances",
+    // acronym: "RMS",
+    // description: "Repository of official documents, records, and files.",
+    // category: "Records Management",
     icon: "FolderArchive",
-    url: "https://www.adobe.com/",
+    url: "https://sites.google.com/view/nir-intranet/home?authuser=0",
   },
 ];
 
@@ -88,7 +97,7 @@ export const categoryAccents = {
   "ICT Services": DOH_PALETTE.navyDeep,
 
   // Maintenance & Physical Hardware Repairs (Administrative Steel)
-  "Maintenance Services": DOH_PALETTE.steelGray,
+  "IT & Maintenance Services": DOH_PALETTE.steelGray,
 
   // Fleet & Transport Dispatch (Institutional Deep Navy)
   "Fleet and Logistics Management": DOH_PALETTE.navyDeep,
@@ -104,6 +113,9 @@ export const categoryAccents = {
 
   // Website Management (Dark Health Emerald)
   "Website Management": DOH_PALETTE.emeraldDark,
+
+  "Equipment Log": DOH_PALETTE.tealCorporate,
+
 };
 
 // Default fallback accent mapped to official DOH Emerald Green

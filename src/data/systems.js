@@ -6,15 +6,6 @@
 
 export const systems = [
   {
-    name: "Daily Time Records",
-    // acronym: "DTR",
-    description: "Employee time and attendance records.",
-    category: "Human Resources",
-    icon: "CalendarClock", // Upgraded from Clock5 for clearer shift & timekeeping context
-    url: "http://192.168.0.69/dtr/",
-  },
-
-  {
     name: "DOH NIR Website",
     // acronym: "DOH NIR",
     description: "Official Website of the DOH NIR CHD.",
@@ -24,21 +15,29 @@ export const systems = [
   },
 
   {
-    name: "RLED System",
+    name: "RLED",
     // acronym: "RLED",
-    description: "Health Facility Permits, Accreditations, & Audits.",
+    description: "Regulation, Licensing, and Enforcment Division",
     category: "Regulatory Compliance & Licensing",
     icon: "PackageSearch",
-    url: "https://www.youtube.com/",
+    url: "https://onhflsrlednir.com",
   },
 
   {
-    name: "DOH NIR CHD Intranet",
+    name: "Budget Utilization",
     // acronym: "INTRANET",
-    description: "Routing and monitoring of official documents.",
-    category: "Records Management",
+    // description: "Routing and monitoring of official documents.",
+    category: "Budget Management",
     icon: "FileStack",
-    url: "https://sites.google.com/view/nir-intranet/home?authuser=0",
+    // url: "https://sites.google.com/view/nir-intranet/home?authuser=0",
+  },
+  {
+    name: "RESU/FHSIS",
+    // acronym: "DTR",
+    description: "DOH NIR Statistical Report",
+    category: "Records Management",
+    icon: "CalendarClock", // Upgraded from Clock5 for clearer shift & timekeeping context
+    // url: "http://192.168.0.69/dtr/",
   },
 ];
 
@@ -82,7 +81,7 @@ export const categoryAccents = {
   "Maintenance Services": DOH_PALETTE.steelGray,
 
   // Fleet & Transport Dispatch (Institutional Deep Navy)
-  "Fleet and Logistics Management": DOH_PALETTE.navyDeep,
+  "Budget Management": DOH_PALETTE.navyDeep,
 
   // Website Management (Dark Health Emerald)
   "Website Management": DOH_PALETTE.emeraldDark,
