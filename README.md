@@ -45,6 +45,9 @@ read from this file.
 ## Project structure
 
 ```
+dist/
+node_modules/
+public\assets
 src/
 ├── components/
 │   ├── Header.jsx
@@ -54,9 +57,15 @@ src/
 │   └── Logo.jsx
 ├── data/
 │   └── systems.js
+│   └── ictSystems.js
 ├── pages/
-│   ├── Home.jsx
+│   ├── Directory.css
 │   ├── Directory.jsx
+│   └── ictSystemsModal.jsx
+│   └── ictSystemsModal.css
+├── assets/
+│   └── DOH_Logo.png
+├── assets/
 │   └── About.jsx
 ├── App.jsx
 ├── main.jsx

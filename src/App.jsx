@@ -10,15 +10,8 @@ export default function App() {
       <Header />
       <main className="app-main">
         <Routes>
-
           {/* Landing page */}
           <Route path="/" element={<Directory />} />
-
-          {/* Unknown route */}
-          <Route
-            path="*"
-            element={<Navigate to="/" replace />}
-          />
         </Routes>
       </main>
       <Footer />
