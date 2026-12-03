@@ -55,13 +55,15 @@ class SystemController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $sortOrder = $validated['sort_order'] ?? (((int) System::max('sort_order')) + 1);
+
         $system = System::create([
             'name' => $validated['name'],
             'description' => $validated['description'],
             'category_id' => $validated['category_id'],
             'icon_id' => $validated['icon_id'],
             'url' => $validated['url'],
-            'sort_order' => $validated['sort_order'] ?? 0,
+            'sort_order' => $sortOrder,
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
