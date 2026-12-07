@@ -1,6 +1,12 @@
+import { useEffect, useState } from "react";
 import * as Icons from "lucide-react";
-import { Pencil, Trash2 } from "lucide-react";
+import { MoreVertical, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Table,
   TableBody,
@@ -11,6 +17,24 @@ import {
 } from "@/components/ui/table";
 
 const DEFAULT_COLOR = "#1f2a45";
+const MOBILE_BREAKPOINT_PX = 768;
+
+function useIsMobile(breakpoint = MOBILE_BREAKPOINT_PX) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < breakpoint : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < breakpoint);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [breakpoint]);
+
+  return isMobile;
+}
 
 function getContrastTextColor(hexColor) {
   if (!hexColor || typeof hexColor !== "string") return "#ffffff";
@@ -71,12 +95,45 @@ function renderIconCircle(rawValue, bgColor = DEFAULT_COLOR, size = 16) {
   );
 }
 
+const popoverMenuStyle = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "4px",
+  padding: "6px",
+  width: "140px",
+  backgroundColor: "var(--color-bg, #ffffff)",
+};
+
+const popoverItemStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+  width: "100%",
+  padding: "7px 10px",
+  borderRadius: "7px",
+  border: "none",
+  backgroundColor: "transparent",
+  color: "var(--color-navy, #1f2a45)",
+  fontSize: "12.5px",
+  fontWeight: 500,
+  textAlign: "left",
+  cursor: "pointer",
+};
+
+const popoverDeleteStyle = {
+  ...popoverItemStyle,
+  color: "var(--color-red, #ad0f0a)",
+};
+
 export default function SavedIcons({
   icons = [],
   loading = false,
   onEdit,
   onDeleteRequest,
 }) {
+  const isMobile = useIsMobile();
+  const [openMenuId, setOpenMenuId] = useState(null);
+
   if (loading) {
     return (
       <p
@@ -104,6 +161,131 @@ export default function SavedIcons({
       >
         No icons found.
       </p>
+    );
+  }
+
+  const renderMobileMenu = (ic) => (
+    <Popover
+      open={openMenuId === ic.id}
+      onOpenChange={(isOpen) => setOpenMenuId(isOpen ? ic.id : null)}
+    >
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={`Actions for ${ic.name || ic.icon_key}`}
+          style={{ width: "32px", height: "32px", flexShrink: 0 }}
+        >
+          <MoreVertical size={15} />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" style={popoverMenuStyle}>
+        <button
+          type="button"
+          style={popoverItemStyle}
+          onClick={() => {
+            setOpenMenuId(null);
+            onEdit(ic);
+          }}
+        >
+          <Pencil size={13} />
+          <span>Edit</span>
+        </button>
+        <button
+          type="button"
+          style={popoverDeleteStyle}
+          onClick={() => {
+            setOpenMenuId(null);
+            onDeleteRequest(ic);
+          }}
+        >
+          <Trash2 size={13} />
+          <span>Delete</span>
+        </button>
+      </PopoverContent>
+    </Popover>
+  );
+
+  if (isMobile) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        {icons.map((ic) => (
+          <div
+            key={ic.id}
+            style={{
+              padding: "12px",
+              borderRadius: "10px",
+              border: "1px solid rgba(31, 42, 69, 0.12)",
+              backgroundColor: "var(--color-bg, #ffffff)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                minWidth: 0,
+              }}
+            >
+              {renderIconCircle(ic.icon_key, ic.color, 16) || null}
+              <div style={{ minWidth: 0 }}>
+                <div
+                  style={{
+                    fontWeight: 700,
+                    fontSize: "14px",
+                    color: "var(--color-navy, #1f2a45)",
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  #{ic.id} · {ic.name || ic.icon_key}
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    gap: "6px",
+                    marginTop: "3px",
+                    fontSize: "11.5px",
+                    color: "var(--color-blue-soft, #587ca5)",
+                  }}
+                >
+                  <span>{ic.icon_key}</span>
+                  <span>·</span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: "10px",
+                        height: "10px",
+                        borderRadius: "999px",
+                        backgroundColor: ic.color || DEFAULT_COLOR,
+                        border: "1px solid rgba(31, 42, 69, 0.2)",
+                        display: "inline-block",
+                      }}
+                    />
+                    <span>{ic.color || DEFAULT_COLOR}</span>
+                  </span>
+                  <span>·</span>
+                  <span>{ic.systems_count ?? 0} systems</span>
+                </div>
+              </div>
+            </div>
+
+            {renderMobileMenu(ic)}
+          </div>
+        ))}
+      </div>
     );
   }
 

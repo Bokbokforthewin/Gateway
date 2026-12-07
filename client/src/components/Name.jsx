@@ -33,7 +33,7 @@ const titleStyle = {
   fontSize: "clamp(34px, 11.5vw, 140px)",
   fontWeight: 800,
   lineHeight: 0.9,
-  letterSpacing: "clamp(10px, 4vw, 50px)",
+  letterSpacing: "clamp(-3px, 0vw, 3px)",
   whiteSpace: "nowrap",
   backgroundImage:
     "linear-gradient(180deg, var(--brand-primary, #1F2A45) 0%, var(--brand-canvas, #ffffff) 92%)",

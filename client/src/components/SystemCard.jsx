@@ -1,15 +1,24 @@
-import { useState } from "react";
 import * as Icons from "lucide-react";
-import { Boxes } from "lucide-react";
+import { Boxes, ArrowUpRight } from "lucide-react";
 
-const DEFAULT_BG = "#1f2a45";
+/**
+ * SystemCard
+ *
+ * Each system carries its own identity colour (system.icon.color from the API)
+ * in a header band. Everything below the band is quiet and uses only the tokens
+ * from index.css (bg-card, border-border, text-muted-foreground, rounded-xl...),
+ * so light/dark themes and future re-brands follow automatically.
+ *
+ * The one dynamic value is the system colour. It is set once as the CSS
+ * variable --sys on the root element and reused everywhere inside.
+ */
+
+const FALLBACK_COLOR = "#1F2A45"; // same as --brand-primary
 
 function getContrastTextColor(hexColor) {
   if (!hexColor || typeof hexColor !== "string") return "#ffffff";
   let clean = hexColor.trim().replace(/^#/, "");
-  if (clean.length === 3) {
-    clean = clean.split("").map((c) => c + c).join("");
-  }
+  if (clean.length === 3) clean = clean.split("").map((c) => c + c).join("");
   if (!/^[0-9a-fA-F]{6}$/.test(clean)) return "#ffffff";
 
   const toLinear = (v) => {
@@ -37,111 +46,22 @@ function resolveLucideIcon(rawValue) {
   return Icons[normalized] || Boxes;
 }
 
-const baseCardStyle = {
-  display: "flex",
-  flexDirection: "column",
-  justifyContent: "flex-start",
-  backgroundColor: "var(--color-bg, #ffffff)",
-  borderWidth: "2px",
-  borderStyle: "solid",
-  borderColor: "var(--color-white, #ffffff)",
-  borderRadius: "var(--radius-md, 20px)",
-  padding: "18px",
-  textAlign: "left",
-  position: "relative",
-  boxShadow: "var(--shadow-card, -2px 5px 5px rgba(31, 42, 69, 0.25))",
-  transition: "transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease",
-  width: "100%",
-  height: "100%",
-  boxSizing: "border-box",
-  outline: "none",
-  textDecoration: "none",
-};
-
-const cardHoverStyle = {
-  transform: "translateY(-3px)",
-  boxShadow: "var(--shadow-card-hover, 0 2px 5px rgba(255, 255, 255, 0.12))",
-  borderColor: "var(--color-white, #ffffff)",
-};
-
-const cardTopStyle = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  marginBottom: "14px",
-};
-
-const cardIconBaseStyle = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: "36px",
-  height: "36px",
-  borderRadius: "100%",
-  flexShrink: 0,
-};
-
-const cardCategoryStyle = {
-  fontSize: "11.5px",
-  fontWeight: 600,
-  textTransform: "uppercase",
-  letterSpacing: "0.08em",
-  color: "var(--color-blue-soft, #587ca5)",
-};
-
-const cardBodyStyle = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "6px",
-  flex: 1,
-};
-
-const cardAcronymStyle = {
-  fontSize: "12px",
-  fontWeight: 700,
-  color: "var(--color-slate, #b9bec0)",
-  letterSpacing: "0.05em",
-  textTransform: "uppercase",
-};
-
-const cardNameStyle = {
-  margin: 0,
-  fontSize: "18px",
-  fontWeight: 700,
-  color: "var(--color-navy, #1f2a45)",
-  lineHeight: 1.3,
-};
-
-const cardDividerStyle = {
-  height: "1px",
-  backgroundColor: "rgba(234, 236, 241, 0.8)",
-  margin: "4px -17px",
-  width: "calc(100% + 34px)",
-};
-
-const cardDescStyle = {
-  margin: 0,
-  fontSize: "13.5px",
-  color: "var(--color-ink, #333333)",
-  lineHeight: 1.5,
-  display: "-webkit-box",
-  WebkitLineClamp: 3,
-  WebkitBoxOrient: "vertical",
-  overflow: "hidden",
-};
+function getHostname(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
 
 export default function SystemCard({ system, onClick }) {
-  const [hovered, setHovered] = useState(false);
-
   const categoryName =
     typeof system?.category === "string"
       ? system.category
       : system?.category?.name ?? "";
 
   const iconObj =
-    typeof system?.icon === "object" && system?.icon !== null
-      ? system.icon
-      : null;
+    typeof system?.icon === "object" && system?.icon !== null ? system.icon : null;
 
   const iconRaw =
     iconObj?.icon_key ??
@@ -151,60 +71,96 @@ export default function SystemCard({ system, onClick }) {
   const isInlineSvg = trimmedIcon.startsWith("<svg");
   const IconComponent = resolveLucideIcon(trimmedIcon);
 
-  const circleBg = iconObj?.color || DEFAULT_BG;
-  const circleFg = getContrastTextColor(circleBg);
+  const sys = iconObj?.color || FALLBACK_COLOR;
+  const fg = getContrastTextColor(sys);
 
-  const combinedCardStyle = {
-    ...baseCardStyle,
-    ...(onClick ? { cursor: "pointer" } : {}),
-    ...(hovered ? cardHoverStyle : {}),
-  };
+  const hostname = onClick ? "" : getHostname(system?.url);
 
-  const hoverHandlers = {
-    onMouseEnter: () => setHovered(true),
-    onMouseLeave: () => setHovered(false),
-  };
+  // --sys / --sys-fg are read by the inline styles below and the hover border.
+  const rootStyle = { "--sys": sys, "--sys-fg": fg };
+
+  const rootClass = [
+    "group relative flex h-full w-full flex-col overflow-hidden text-left no-underline",
+    "rounded-xl border border-border bg-card text-card-foreground shadow-sm",
+    "transition-[transform,box-shadow,border-color] duration-200 ease-out",
+    "hover:-translate-y-0.5 hover:shadow-lg",
+    "hover:border-[color-mix(in_oklab,var(--sys)_55%,var(--border))]",
+    "outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    "focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+  ].join(" ");
 
   const content = (
     <>
-      <div style={cardTopStyle}>
-        <span
-          style={{
-            ...cardIconBaseStyle,
-            backgroundColor: circleBg,
-            color: circleFg,
-          }}
-        >
-          {isInlineSvg ? (
-            <span dangerouslySetInnerHTML={{ __html: trimmedIcon }} />
-          ) : (
-            <IconComponent size={18} strokeWidth={2} />
+      {/* ---- Identity band: the one bold element ---------------------------- */}
+      <div
+        className="relative flex h-28 flex-col justify-between overflow-hidden p-4"
+        style={{
+          color: "var(--sys-fg)",
+          backgroundImage:
+            "linear-gradient(135deg, var(--sys), color-mix(in oklab, var(--sys) 80%, black))",
+        }}
+      >
+        {/* Oversized watermark icon, cropped by the band edge */}
+        {!isInlineSvg && (
+          <IconComponent
+            aria-hidden="true"
+            strokeWidth={1.25}
+            className="pointer-events-none absolute -right-5 -bottom-8 size-32 opacity-[0.14] transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none"
+          />
+        )}
+
+        <div className="relative flex items-start justify-between gap-3">
+          <span
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg"
+            style={{
+              backgroundColor: "color-mix(in oklab, var(--sys-fg) 18%, transparent)",
+            }}
+          >
+            {isInlineSvg ? (
+              <span
+                className="flex size-5 items-center justify-center [&>svg]:size-full"
+                dangerouslySetInnerHTML={{ __html: trimmedIcon }}
+              />
+            ) : (
+              <IconComponent size={20} strokeWidth={2} />
+            )}
+          </span>
+
+          {categoryName && (
+            <span
+              className="max-w-[60%] truncate rounded-full px-2.5 py-1 text-xs font-semibold"
+              style={{
+                backgroundColor: "color-mix(in oklab, var(--sys-fg) 16%, transparent)",
+              }}
+            >
+              {categoryName}
+            </span>
           )}
-        </span>
-        {categoryName && (
-          <span style={cardCategoryStyle}>{categoryName}</span>
+        </div>
+
+        {system?.acronym && (
+          <div className="relative text-2xl font-extrabold leading-none tracking-tight">
+            {system.acronym}
+          </div>
         )}
       </div>
 
-      <div style={cardBodyStyle}>
-        {system?.acronym && (
-          <div style={cardAcronymStyle}>{system.acronym}</div>
-        )}
-        <div style={cardDividerStyle} aria-hidden="true" />
-        <h3 style={cardNameStyle}>{system?.name}</h3>
-        <p style={cardDescStyle}>{system?.description}</p>
+      {/* ---- Body: quiet, token-driven -------------------------------------- */}
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="m-0 border-b border-border pb-2 text-lg font-bold leading-snug text-foreground">
+          {system?.name}
+        </h3>
+        <p className="m-0 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+          {system?.description}
+        </p>
       </div>
     </>
   );
 
   if (onClick) {
     return (
-      <button
-        type="button"
-        style={combinedCardStyle}
-        onClick={onClick}
-        {...hoverHandlers}
-      >
+      <button type="button" className={rootClass} style={rootStyle} onClick={onClick}>
         {content}
       </button>
     );
@@ -212,11 +168,11 @@ export default function SystemCard({ system, onClick }) {
 
   return (
     <a
-      style={combinedCardStyle}
+      className={rootClass}
+      style={rootStyle}
       href={system?.url}
       target="_blank"
       rel="noopener noreferrer"
-      {...hoverHandlers}
     >
       {content}
     </a>

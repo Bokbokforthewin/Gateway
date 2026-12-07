@@ -9,6 +9,7 @@ class System extends Model
 {
     protected $fillable = [
         'name',
+        'acronym',
         'description',
         'category_id',
         'icon_id',

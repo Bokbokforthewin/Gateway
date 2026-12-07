@@ -28,7 +28,7 @@ const adminScrollBodyStyle = {
 };
 
 const containerInnerStyle = {
-  width: "min(calc(100% - 48px), var(--content-max, 1180px))",
+  width: "98%",
   marginInline: "auto",
   boxSizing: "border-box",
 };

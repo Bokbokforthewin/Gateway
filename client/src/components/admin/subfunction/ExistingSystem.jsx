@@ -1,6 +1,18 @@
+import { useEffect, useState } from "react";
 import * as Icons from "lucide-react";
-import { Boxes, Pencil, Power, Trash2 } from "lucide-react";
+import {
+  Boxes,
+  MoreVertical,
+  Pencil,
+  Power,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Table,
   TableBody,
@@ -11,6 +23,24 @@ import {
 } from "@/components/ui/table";
 
 const DEFAULT_ICON_BG = "#1f2a45";
+const MOBILE_BREAKPOINT_PX = 768;
+
+function useIsMobile(breakpoint = MOBILE_BREAKPOINT_PX) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < breakpoint : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < breakpoint);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [breakpoint]);
+
+  return isMobile;
+}
 
 function getContrastTextColor(hexColor) {
   if (!hexColor || typeof hexColor !== "string") return "#ffffff";
@@ -93,6 +123,36 @@ function renderIconCircle(icon, size = 15, circlePx = 28) {
   );
 }
 
+const popoverMenuStyle = {
+  display: "flex",
+  flexDirection: "column",
+  gap: "4px",
+  padding: "6px",
+  width: "156px",
+  backgroundColor: "var(--color-bg, #ffffff)",
+};
+
+const popoverItemStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+  width: "100%",
+  padding: "7px 10px",
+  borderRadius: "7px",
+  border: "none",
+  backgroundColor: "transparent",
+  color: "var(--color-navy, #1f2a45)",
+  fontSize: "12.5px",
+  fontWeight: 500,
+  textAlign: "left",
+  cursor: "pointer",
+};
+
+const popoverDeleteStyle = {
+  ...popoverItemStyle,
+  color: "var(--color-red, #ad0f0a)",
+};
+
 export default function ExistingSystem({
   systems = [],
   loading = false,
@@ -100,6 +160,9 @@ export default function ExistingSystem({
   onToggleActive,
   onDeleteRequest,
 }) {
+  const isMobile = useIsMobile();
+  const [openMenuId, setOpenMenuId] = useState(null);
+
   if (loading) {
     return (
       <p
@@ -127,6 +190,175 @@ export default function ExistingSystem({
       >
         No systems in database yet.
       </p>
+    );
+  }
+
+  const renderMobileMenu = (sys) => (
+    <Popover
+      open={openMenuId === sys.id}
+      onOpenChange={(isOpen) => setOpenMenuId(isOpen ? sys.id : null)}
+    >
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label={`Actions for ${sys.name}`}
+          style={{ width: "32px", height: "32px", flexShrink: 0 }}
+        >
+          <MoreVertical size={15} />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" style={popoverMenuStyle}>
+        <button
+          type="button"
+          style={popoverItemStyle}
+          onClick={() => {
+            setOpenMenuId(null);
+            onEdit(sys);
+          }}
+        >
+          <Pencil size={13} />
+          <span>Edit</span>
+        </button>
+
+        {onToggleActive && (
+          <button
+            type="button"
+            style={popoverItemStyle}
+            onClick={() => {
+              setOpenMenuId(null);
+              onToggleActive(sys);
+            }}
+          >
+            <Power size={13} />
+            <span>{sys.is_active ? "Deactivate" : "Activate"}</span>
+          </button>
+        )}
+
+        <button
+          type="button"
+          style={popoverDeleteStyle}
+          onClick={() => {
+            setOpenMenuId(null);
+            onDeleteRequest(sys);
+          }}
+        >
+          <Trash2 size={13} />
+          <span>Delete</span>
+        </button>
+      </PopoverContent>
+    </Popover>
+  );
+
+  if (isMobile) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        {systems.map((sys) => (
+          <div
+            key={sys.id}
+            style={{
+              padding: "12px",
+              borderRadius: "10px",
+              border: "1px solid rgba(31, 42, 69, 0.12)",
+              backgroundColor: "var(--color-bg, #ffffff)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                gap: "10px",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  minWidth: 0,
+                }}
+              >
+                {renderIconCircle(sys.icon, 15, 30)}
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      fontSize: "14px",
+                      color: "var(--color-navy, #1f2a45)",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    #{sys.sort_order} · {sys.name}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "11.5px",
+                      fontWeight: 600,
+                      color: "var(--color-blue-soft, #587ca5)",
+                    }}
+                  >
+                    {sys.category?.name ?? sys.category_id}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    padding: "2px 8px",
+                    borderRadius: "999px",
+                    fontSize: "11px",
+                    fontWeight: 600,
+                    backgroundColor: sys.is_active
+                      ? "var(--color-bg-soft, #e6f6d8)"
+                      : "rgba(185, 190, 192, 0.25)",
+                    color: sys.is_active
+                      ? "var(--color-navy, #1f2a45)"
+                      : "var(--color-ink, #333333)",
+                  }}
+                >
+                  {sys.is_active ? "Active" : "Inactive"}
+                </span>
+                {renderMobileMenu(sys)}
+              </div>
+            </div>
+
+            {sys.description && (
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "12.5px",
+                  lineHeight: 1.45,
+                  color: "var(--color-ink, #333333)",
+                  opacity: 0.85,
+                }}
+              >
+                {sys.description}
+              </p>
+            )}
+
+            <a
+              href={sys.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                fontSize: "12px",
+                color: "var(--color-blue-strong, #0b4baa)",
+                textDecoration: "underline",
+                wordBreak: "break-all",
+              }}
+            >
+              {sys.url}
+            </a>
+          </div>
+        ))}
+      </div>
     );
   }
 
