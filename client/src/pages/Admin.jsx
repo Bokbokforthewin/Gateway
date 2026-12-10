@@ -4,6 +4,7 @@ import api, { clearAuthSession, getAuthToken } from "../api/client.js";
 import SystemPanel from "../components/admin/SystemPanel.jsx";
 import CategoryPanel from "../components/admin/CategoryPanel.jsx";
 import IconPanel from "../components/admin/IconPanel.jsx";
+import AdminPanel from "../components/admin/AdminPanel.jsx";
 
 const adminShellStyle = {
   flex: "1 1 auto",
@@ -118,6 +119,7 @@ const TABS = [
   { key: "systems", label: "Systems" },
   { key: "categories", label: "Categories" },
   { key: "icons", label: "Icons" },
+  { key: "admin", label: "Admin" },
 ];
 
 export default function Admin() {
@@ -240,6 +242,7 @@ export default function Admin() {
           {activeTab === "systems" && <SystemPanel />}
           {activeTab === "categories" && <CategoryPanel />}
           {activeTab === "icons" && <IconPanel />}
+          {activeTab === "admin" && <AdminPanel />}
         </div>
       </div>
     </div>

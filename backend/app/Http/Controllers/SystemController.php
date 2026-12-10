@@ -47,7 +47,7 @@ class SystemController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'acronym' => ['required', 'string', 'max:255'],
+            'acronym' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'icon_id' => ['required', 'integer', 'exists:icons,id'],
@@ -58,7 +58,7 @@ class SystemController extends Controller
 
         $system = System::create([
             'name' => $validated['name'],
-            'acronym' => $validated['acronym'],
+            'acronym' => $validated['acronym'] ?? null,
             'description' => $validated['description'],
             'category_id' => $validated['category_id'],
             'icon_id' => $validated['icon_id'],
@@ -79,7 +79,7 @@ class SystemController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'acronym' => ['required', 'string', 'max:255'],
+            'acronym' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:2000'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'icon_id' => ['required', 'integer', 'exists:icons,id'],
@@ -90,7 +90,7 @@ class SystemController extends Controller
 
         $system->update([
             'name' => $validated['name'],
-            'acronym' => $validated['acronym'],
+            'acronym' => $validated['acronym'] ?? null,
             'description' => $validated['description'],
             'category_id' => $validated['category_id'],
             'icon_id' => $validated['icon_id'],
