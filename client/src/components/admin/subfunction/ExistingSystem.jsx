@@ -74,11 +74,7 @@ function renderIconSymbol(icon, size = 15) {
   if (trimmed.startsWith("<svg")) {
     return (
       <span
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
+        className="inline-flex items-center justify-center"
         dangerouslySetInnerHTML={{ __html: trimmed }}
       />
     );
@@ -106,52 +102,18 @@ function renderIconCircle(icon, size = 15, circlePx = 28) {
   const fg = getContrastTextColor(bg);
   return (
     <span
+      className="inline-flex shrink-0 items-center justify-center rounded-full"
       style={{
-        display: "inline-flex",
-        alignItems: "center",
-        justifyContent: "center",
         width: `${circlePx}px`,
         height: `${circlePx}px`,
-        borderRadius: "9999px",
         backgroundColor: bg,
         color: fg,
-        flexShrink: 0,
       }}
     >
       {renderIconSymbol(icon, size)}
     </span>
   );
 }
-
-const popoverMenuStyle = {
-  display: "flex",
-  flexDirection: "column",
-  gap: "4px",
-  padding: "6px",
-  width: "156px",
-  backgroundColor: "var(--color-bg, #ffffff)",
-};
-
-const popoverItemStyle = {
-  display: "flex",
-  alignItems: "center",
-  gap: "8px",
-  width: "100%",
-  padding: "7px 10px",
-  borderRadius: "7px",
-  border: "none",
-  backgroundColor: "transparent",
-  color: "var(--color-navy, #1f2a45)",
-  fontSize: "12.5px",
-  fontWeight: 500,
-  textAlign: "left",
-  cursor: "pointer",
-};
-
-const popoverDeleteStyle = {
-  ...popoverItemStyle,
-  color: "var(--color-red, #ad0f0a)",
-};
 
 export default function ExistingSystem({
   systems = [],
@@ -165,14 +127,7 @@ export default function ExistingSystem({
 
   if (loading) {
     return (
-      <p
-        style={{
-          margin: 0,
-          paddingBlock: "8px",
-          fontSize: "13px",
-          color: "var(--color-blue-soft, #587ca5)",
-        }}
-      >
+      <p className="py-2 text-[13px] text-[var(--color-blue-soft,#587ca5)]">
         Loading systems...
       </p>
     );
@@ -180,14 +135,7 @@ export default function ExistingSystem({
 
   if (systems.length === 0) {
     return (
-      <p
-        style={{
-          margin: 0,
-          paddingBlock: "8px",
-          fontSize: "13px",
-          color: "var(--color-blue-soft, #587ca5)",
-        }}
-      >
+      <p className="py-2 text-[13px] text-[var(--color-blue-soft,#587ca5)]">
         No systems in database yet.
       </p>
     );
@@ -204,48 +152,53 @@ export default function ExistingSystem({
           variant="outline"
           size="icon"
           aria-label={`Actions for ${sys.name}`}
-          style={{ width: "32px", height: "32px", flexShrink: 0 }}
+          className="h-8 w-8 shrink-0"
         >
-          <MoreVertical size={15} />
+          <MoreVertical className="h-[15px] w-[15px]" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" style={popoverMenuStyle}>
+      <PopoverContent
+        align="end"
+        className="flex w-[156px] flex-col gap-1 bg-[var(--color-bg,#ffffff)] p-1.5"
+      >
         <button
           type="button"
-          style={popoverItemStyle}
+          className="flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 py-[7px] text-left text-[12.5px] font-medium text-[var(--color-navy,#1f2a45)] hover:bg-muted/60"
           onClick={() => {
             setOpenMenuId(null);
             onEdit(sys);
           }}
         >
-          <Pencil size={13} />
-          <span>Edit</span>
+          <Pencil className="h-[13px] w-[13px] shrink-0" />
+          <span className="truncate">Edit</span>
         </button>
 
         {onToggleActive && (
           <button
             type="button"
-            style={popoverItemStyle}
+            className="flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 py-[7px] text-left text-[12.5px] font-medium text-[var(--color-navy,#1f2a45)] hover:bg-muted/60"
             onClick={() => {
               setOpenMenuId(null);
               onToggleActive(sys);
             }}
           >
-            <Power size={13} />
-            <span>{sys.is_active ? "Deactivate" : "Activate"}</span>
+            <Power className="h-[13px] w-[13px] shrink-0" />
+            <span className="truncate">
+              {sys.is_active ? "Deactivate" : "Activate"}
+            </span>
           </button>
         )}
 
         <button
           type="button"
-          style={popoverDeleteStyle}
+          className="flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 py-[7px] text-left text-[12.5px] font-medium text-[var(--color-red,#ad0f0a)] hover:bg-muted/60"
           onClick={() => {
             setOpenMenuId(null);
             onDeleteRequest(sys);
           }}
         >
-          <Trash2 size={13} />
-          <span>Delete</span>
+          <Trash2 className="h-[13px] w-[13px] shrink-0" />
+          <span className="truncate">Delete</span>
         </button>
       </PopoverContent>
     </Popover>
@@ -253,264 +206,187 @@ export default function ExistingSystem({
 
   if (isMobile) {
     return (
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        {systems.map((sys) => (
-          <div
-            key={sys.id}
-            style={{
-              padding: "12px",
-              borderRadius: "10px",
-              border: "1px solid rgba(31, 42, 69, 0.12)",
-              backgroundColor: "var(--color-bg, #ffffff)",
-              display: "flex",
-              flexDirection: "column",
-              gap: "8px",
-            }}
-          >
+      <div className="flex flex-col gap-2.5">
+        {systems.map((sys) => {
+          const categoryLabel = sys.category?.name ?? sys.category_id;
+
+          return (
             <div
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                justifyContent: "space-between",
-                gap: "10px",
-              }}
+              key={sys.id}
+              className="flex flex-col gap-2 rounded-[10px] border border-[rgba(31,42,69,0.12)] bg-[var(--color-bg,#ffffff)] p-3"
             >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "8px",
-                  minWidth: 0,
-                }}
-              >
-                {renderIconCircle(sys.icon, 15, 30)}
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontWeight: 700,
-                      fontSize: "14px",
-                      color: "var(--color-navy, #1f2a45)",
-                      overflowWrap: "anywhere",
-                    }}
-                  >
-                    #{sys.sort_order} · {sys.name}
+              <div className="flex items-start justify-between gap-2.5 min-w-0">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  {renderIconCircle(sys.icon, 15, 30)}
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className="truncate text-sm font-bold text-[var(--color-navy,#1f2a45)]"
+                      title={`#${sys.sort_order} · ${sys.name}`}
+                    >
+                      #{sys.sort_order} · {sys.name}
+                    </div>
+                    <div
+                      className="truncate text-[11.5px] font-semibold text-[var(--color-blue-soft,#587ca5)]"
+                      title={String(categoryLabel ?? "")}
+                    >
+                      {categoryLabel}
+                    </div>
                   </div>
-                  <div
-                    style={{
-                      fontSize: "11.5px",
-                      fontWeight: 600,
-                      color: "var(--color-blue-soft, #587ca5)",
-                    }}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span
+                    className={`inline-block max-w-[84px] truncate rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      sys.is_active
+                        ? "bg-[var(--color-bg-soft,#e6f6d8)] text-[var(--color-navy,#1f2a45)]"
+                        : "bg-[rgba(185,190,192,0.25)] text-[var(--color-ink,#333333)]"
+                    }`}
                   >
-                    {sys.category?.name ?? sys.category_id}
-                  </div>
+                    {sys.is_active ? "Active" : "Inactive"}
+                  </span>
+                  {renderMobileMenu(sys)}
                 </div>
               </div>
 
-              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                <span
-                  style={{
-                    display: "inline-block",
-                    padding: "2px 8px",
-                    borderRadius: "999px",
-                    fontSize: "11px",
-                    fontWeight: 600,
-                    backgroundColor: sys.is_active
-                      ? "var(--color-bg-soft, #e6f6d8)"
-                      : "rgba(185, 190, 192, 0.25)",
-                    color: sys.is_active
-                      ? "var(--color-navy, #1f2a45)"
-                      : "var(--color-ink, #333333)",
-                  }}
+              {sys.description && (
+                <p
+                  className="truncate text-[12.5px] leading-[1.45] text-[var(--color-ink,#333333)]/85"
+                  title={sys.description}
                 >
-                  {sys.is_active ? "Active" : "Inactive"}
-                </span>
-                {renderMobileMenu(sys)}
-              </div>
-            </div>
+                  {sys.description}
+                </p>
+              )}
 
-            {sys.description && (
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: "12.5px",
-                  lineHeight: 1.45,
-                  color: "var(--color-ink, #333333)",
-                  opacity: 0.85,
-                }}
+              <a
+                href={sys.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="truncate text-xs text-[var(--color-blue-strong,#0b4baa)] underline"
+                title={sys.url}
               >
-                {sys.description}
-              </p>
-            )}
-
-            <a
-              href={sys.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                fontSize: "12px",
-                color: "var(--color-blue-strong, #0b4baa)",
-                textDecoration: "underline",
-                wordBreak: "break-all",
-              }}
-            >
-              {sys.url}
-            </a>
-          </div>
-        ))}
+                {sys.url}
+              </a>
+            </div>
+          );
+        })}
       </div>
     );
   }
 
   return (
-    <div style={{ width: "100%", overflowX: "auto" }}>
-      <Table>
+    <div className="w-full overflow-x-auto">
+      <Table className="w-full table-fixed">
         <TableHeader>
           <TableRow>
-            <TableHead style={{ width: "64px" }}>Order</TableHead>
-            <TableHead>System</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead>Icon</TableHead>
-            <TableHead>URL</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead style={{ textAlign: "right" }}>Actions</TableHead>
+            <TableHead className="w-[72px] truncate">Order</TableHead>
+            <TableHead className="w-[24%] truncate">System</TableHead>
+            <TableHead className="w-[15%] truncate">Category</TableHead>
+            <TableHead className="w-[15%] truncate">Icon</TableHead>
+            <TableHead className="w-[18%] truncate">URL</TableHead>
+            <TableHead className="w-[10%] truncate">Status</TableHead>
+            <TableHead className="w-[18%] truncate text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {systems.map((sys) => (
-            <TableRow key={sys.id}>
-              <TableCell style={{ verticalAlign: "top", fontWeight: 600 }}>
-                {sys.sort_order}
-              </TableCell>
-              <TableCell style={{ verticalAlign: "top", maxWidth: "260px" }}>
-                <div
-                  style={{
-                    fontWeight: 700,
-                    color: "var(--color-navy, #1f2a45)",
-                  }}
+          {systems.map((sys) => {
+            const categoryLabel = sys.category?.name ?? sys.category_id;
+            const iconLabel = sys.icon?.name || `Icon #${sys.icon_id}`;
+
+            return (
+              <TableRow key={sys.id}>
+                <TableCell
+                  className="truncate align-top font-semibold"
+                  title={String(sys.sort_order ?? "")}
                 >
-                  {sys.name}
-                </div>
-                <div
-                  style={{
-                    fontSize: "12px",
-                    color: "var(--color-ink, #333333)",
-                    opacity: 0.8,
-                    marginTop: "2px",
-                  }}
+                  {sys.sort_order}
+                </TableCell>
+                <TableCell className="min-w-0 align-top">
+                  <div
+                    className="truncate font-bold text-[var(--color-navy,#1f2a45)]"
+                    title={sys.name}
+                  >
+                    {sys.name}
+                  </div>
+                  <div
+                    className="mt-0.5 truncate text-xs text-[var(--color-ink,#333333)]/80"
+                    title={sys.description || ""}
+                  >
+                    {sys.description}
+                  </div>
+                </TableCell>
+                <TableCell
+                  className="min-w-0 truncate align-top"
+                  title={String(categoryLabel ?? "")}
                 >
-                  {sys.description}
-                </div>
-              </TableCell>
-              <TableCell style={{ verticalAlign: "top" }}>
-                <span
-                  style={{
-                    fontSize: "11.5px",
-                    fontWeight: 600,
-                    color: "var(--color-blue-soft, #587ca5)",
-                  }}
-                >
-                  {sys.category?.name ?? sys.category_id}
-                </span>
-              </TableCell>
-              <TableCell style={{ verticalAlign: "top" }}>
-                <div
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                  }}
-                >
-                  {renderIconCircle(sys.icon, 15, 28)}
-                  <span style={{ fontSize: "12px" }}>
-                    {sys.icon?.name || `Icon #${sys.icon_id}`}
+                  <span className="truncate text-[11.5px] font-semibold text-[var(--color-blue-soft,#587ca5)]">
+                    {categoryLabel}
                   </span>
-                </div>
-              </TableCell>
-              <TableCell
-                style={{
-                  verticalAlign: "top",
-                  maxWidth: "200px",
-                  wordBreak: "break-all",
-                  fontSize: "12px",
-                }}
-              >
-                <a
-                  href={sys.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    color: "var(--color-blue-strong, #0b4baa)",
-                    textDecoration: "underline",
-                  }}
-                >
-                  {sys.url}
-                </a>
-              </TableCell>
-              <TableCell style={{ verticalAlign: "top" }}>
-                <span
-                  style={{
-                    display: "inline-block",
-                    padding: "2px 8px",
-                    borderRadius: "999px",
-                    fontSize: "11.5px",
-                    fontWeight: 600,
-                    backgroundColor: sys.is_active
-                      ? "var(--color-bg-soft, #e6f6d8)"
-                      : "rgba(185, 190, 192, 0.25)",
-                    color: sys.is_active
-                      ? "var(--color-navy, #1f2a45)"
-                      : "var(--color-ink, #333333)",
-                  }}
-                >
-                  {sys.is_active ? "Active" : "Inactive"}
-                </span>
-              </TableCell>
-              <TableCell
-                style={{
-                  verticalAlign: "top",
-                  textAlign: "right",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                <div
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                  }}
-                >
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onEdit(sys)}
+                </TableCell>
+                <TableCell className="min-w-0 align-top">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    {renderIconCircle(sys.icon, 15, 28)}
+                    <span className="truncate text-xs" title={iconLabel}>
+                      {iconLabel}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className="min-w-0 truncate align-top text-xs">
+                  <a
+                    href={sys.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block truncate text-[var(--color-blue-strong,#0b4baa)] underline"
+                    title={sys.url}
                   >
-                    <Pencil size={13} style={{ marginRight: "4px" }} />
-                    <span>Edit</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onToggleActive(sys)}
+                    {sys.url}
+                  </a>
+                </TableCell>
+                <TableCell className="min-w-0 truncate align-top">
+                  <span
+                    className={`inline-block max-w-full truncate rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
+                      sys.is_active
+                        ? "bg-[var(--color-bg-soft,#e6f6d8)] text-[var(--color-navy,#1f2a45)]"
+                        : "bg-[rgba(185,190,192,0.25)] text-[var(--color-ink,#333333)]"
+                    }`}
+                    title={sys.is_active ? "Active" : "Inactive"}
                   >
-                    <Power size={13} style={{ marginRight: "4px" }} />
-                    <span>{sys.is_active ? "Deactivate" : "Activate"}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => onDeleteRequest(sys)}
-                  >
-                    <Trash2 size={13} style={{ marginRight: "4px" }} />
-                    <span>Delete</span>
-                  </Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
+                    {sys.is_active ? "Active" : "Inactive"}
+                  </span>
+                </TableCell>
+                <TableCell className="align-top text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEdit(sys)}
+                    >
+                      <Pencil className="mr-1 h-[13px] w-[13px]" />
+                      <span>Edit</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onToggleActive(sys)}
+                    >
+                      <Power className="mr-1 h-[13px] w-[13px]" />
+                      <span>{sys.is_active ? "Deactivate" : "Activate"}</span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => onDeleteRequest(sys)}
+                    >
+                      <Trash2 className="mr-1 h-[13px] w-[13px]" />
+                      <span>Delete</span>
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>
