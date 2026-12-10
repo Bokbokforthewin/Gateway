@@ -141,7 +141,7 @@ export default function Admin() {
     const token = getAuthToken();
 
     if (!token) {
-      navigate("/login", { replace: true });
+      navigate("/dev", { replace: true });
       return;
     }
 

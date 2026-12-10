@@ -19,7 +19,7 @@ Route::get('/ping', function (Request $request) {
 
 Route::get('/systems', [SystemController::class, 'index']);
 
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
