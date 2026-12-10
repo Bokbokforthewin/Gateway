@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'redirect_url' => env('APP_REDIRECT_URL', ''),
+
 ];
