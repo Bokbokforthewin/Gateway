@@ -66,7 +66,7 @@ export default function EditIcon({
     e.preventDefault();
     if (!icon) return;
     setLocalError("");
-    if (!form.icon_key.trim()) {
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(form.icon_key.trim())) {
       setLocalError("Please pick an icon first.");
       return;
     }
@@ -113,6 +113,7 @@ export default function EditIcon({
             id="edit-icon-name"
             name="name"
             type="text"
+            maxLength={255}
             value={form.name}
             onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
           />

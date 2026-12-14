@@ -63,9 +63,7 @@ function getContrastTextColor(hexColor) {
 function renderIconCircle(rawValue, bgColor = DEFAULT_COLOR, size = 16) {
   if (!rawValue || typeof rawValue !== "string") return null;
   const trimmed = rawValue.trim();
-  const symbol = trimmed.startsWith("<svg") ? (
-    <span dangerouslySetInnerHTML={{ __html: trimmed }} />
-  ) : Icons[trimmed] ? (
+    const symbol = Icons[trimmed] ? (
     (() => {
       const IconComp = Icons[trimmed];
       return <IconComp size={size} strokeWidth={2} />;

@@ -65,16 +65,21 @@ export default function SystemCard({ system, onClick }) {
 
   const iconRaw =
     iconObj?.icon_key ??
-    iconObj?.svg_desc ??
     (typeof system?.icon === "string" ? system.icon : "");
   const trimmedIcon = typeof iconRaw === "string" ? iconRaw.trim() : "";
-  const isInlineSvg = trimmedIcon.startsWith("<svg");
   const IconComponent = resolveLucideIcon(trimmedIcon);
 
   const sys = iconObj?.color || FALLBACK_COLOR;
   const fg = getContrastTextColor(sys);
 
   const hostname = onClick ? "" : getHostname(system?.url);
+  let safeUrl = "";
+  try {
+    const parsedUrl = new URL(system?.url);
+    if (["http:", "https:"].includes(parsedUrl.protocol)) safeUrl = parsedUrl.href;
+  } catch {
+    safeUrl = "";
+  }
 
   // --sys / --sys-fg are read by the inline styles below and the hover border.
   const rootStyle = { "--sys": sys, "--sys-fg": fg };
@@ -102,13 +107,11 @@ export default function SystemCard({ system, onClick }) {
         }}
       >
         {/* Oversized watermark icon, cropped by the band edge */}
-        {!isInlineSvg && (
-          <IconComponent
+        <IconComponent
             aria-hidden="true"
             strokeWidth={1.25}
             className="pointer-events-none absolute -right-5 -bottom-8 size-32 opacity-[0.14] transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none"
-          />
-        )}
+        />
 
         <div className="relative flex items-start justify-between gap-3">
           <span
@@ -117,14 +120,7 @@ export default function SystemCard({ system, onClick }) {
               backgroundColor: "color-mix(in oklab, var(--sys-fg) 18%, transparent)",
             }}
           >
-            {isInlineSvg ? (
-              <span
-                className="flex size-5 items-center justify-center [&>svg]:size-full"
-                dangerouslySetInnerHTML={{ __html: trimmedIcon }}
-              />
-            ) : (
-              <IconComponent size={20} strokeWidth={2} />
-            )}
+            <IconComponent size={20} strokeWidth={2} />
           </span>
 
           {categoryName && (
@@ -170,7 +166,7 @@ export default function SystemCard({ system, onClick }) {
     <a
       className={rootClass}
       style={rootStyle}
-      href={system?.url}
+      href={safeUrl || undefined}
       target="_blank"
       rel="noopener noreferrer"
     >

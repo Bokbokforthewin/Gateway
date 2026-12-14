@@ -71,14 +71,6 @@ function renderIconSymbol(icon, size = 15) {
   const trimmed = typeof raw === "string" ? raw.trim() : "";
 
   if (!trimmed) return <Boxes size={size} strokeWidth={2} />;
-  if (trimmed.startsWith("<svg")) {
-    return (
-      <span
-        className="inline-flex items-center justify-center"
-        dangerouslySetInnerHTML={{ __html: trimmed }}
-      />
-    );
-  }
   if (Icons[trimmed]) {
     const Comp = Icons[trimmed];
     return <Comp size={size} strokeWidth={2} />;

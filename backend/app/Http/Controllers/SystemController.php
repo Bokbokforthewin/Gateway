@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreSystemRequest;
+use App\Http\Requests\UpdateSystemRequest;
+use App\Http\Resources\SystemResource;
 use App\Models\Category;
 use App\Models\Icon;
 use App\Models\System;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class SystemController extends Controller
 {
@@ -18,9 +21,7 @@ class SystemController extends Controller
             ->orderBy('id')
             ->get();
 
-        return response()->json([
-            'data' => $systems,
-        ]);
+        return SystemResource::collection($systems)->response();
     }
 
     public function adminIndex(): JsonResponse
@@ -30,9 +31,7 @@ class SystemController extends Controller
             ->orderBy('id')
             ->get();
 
-        return response()->json([
-            'data' => $systems,
-        ]);
+        return SystemResource::collection($systems)->response();
     }
 
     public function formOptions(): JsonResponse
@@ -43,73 +42,33 @@ class SystemController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreSystemRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'acronym' => ['nullable', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:2000'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'icon_id' => ['required', 'integer', 'exists:icons,id'],
-            'url' => ['required', 'string', 'max:2048', 'url:http,https'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $system = System::create([
-            'name' => $validated['name'],
-            'acronym' => $validated['acronym'] ?? null,
-            'description' => $validated['description'],
-            'category_id' => $validated['category_id'],
-            'icon_id' => $validated['icon_id'],
-            'url' => $validated['url'],
-            'sort_order' => $validated['sort_order'] ?? 0,
-            'is_active' => $validated['is_active'] ?? true,
-        ]);
+        $system = DB::transaction(fn () => System::create($request->validated() + ['sort_order' => 0, 'is_active' => true]));
 
         $system->load(['category', 'icon']);
 
         return response()->json([
             'message' => 'System created successfully.',
-            'data' => $system,
+            'data' => new SystemResource($system),
         ], 201);
     }
 
-    public function update(Request $request, System $system): JsonResponse
+    public function update(UpdateSystemRequest $request, System $system): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'acronym' => ['nullable', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:2000'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'icon_id' => ['required', 'integer', 'exists:icons,id'],
-            'url' => ['required', 'string', 'max:2048', 'url:http,https'],
-            'sort_order' => ['nullable', 'integer', 'min:0'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
-
-        $system->update([
-            'name' => $validated['name'],
-            'acronym' => $validated['acronym'] ?? null,
-            'description' => $validated['description'],
-            'category_id' => $validated['category_id'],
-            'icon_id' => $validated['icon_id'],
-            'url' => $validated['url'],
-            'sort_order' => $validated['sort_order'] ?? $system->sort_order,
-            'is_active' => $validated['is_active'] ?? $system->is_active,
-        ]);
+        DB::transaction(fn () => $system->update($request->validated()));
 
         $system->load(['category', 'icon']);
 
         return response()->json([
             'message' => 'System updated successfully.',
-            'data' => $system,
+            'data' => new SystemResource($system),
         ]);
     }
 
     public function destroy(System $system): JsonResponse
     {
-        $system->delete();
+        DB::transaction(fn () => $system->delete());
 
         return response()->json([
             'message' => 'System deleted successfully.',

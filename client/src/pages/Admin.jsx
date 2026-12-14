@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api, { clearAuthSession, getAuthToken } from "../api/client.js";
+import { fetchCurrentAdmin, logoutAdmin } from "../api/client.js";
 import SystemPanel from "../components/admin/SystemPanel.jsx";
 import CategoryPanel from "../components/admin/CategoryPanel.jsx";
 import IconPanel from "../components/admin/IconPanel.jsx";
@@ -125,14 +125,7 @@ const TABS = [
 export default function Admin() {
   const navigate = useNavigate();
 
-  const [adminUser, setAdminUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem("auth_user");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [adminUser, setAdminUser] = useState(null);
 
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [activeTab, setActiveTab] = useState("systems");
@@ -140,24 +133,15 @@ export default function Admin() {
 
   useEffect(() => {
     let active = true;
-    const token = getAuthToken();
-
-    if (!token) {
-      navigate("/dev", { replace: true });
-      return;
-    }
-
-    api
-      .get("/me")
-      .then(({ data }) => {
+    fetchCurrentAdmin()
+      .then((data) => {
         if (!active) return;
         setAdminUser(data.user ?? data);
         setCheckingAuth(false);
       })
       .catch(() => {
         if (!active) return;
-        clearAuthSession();
-        navigate("/login", { replace: true });
+        navigate("/dev", { replace: true });
       });
 
     return () => {
@@ -167,11 +151,10 @@ export default function Admin() {
 
   const handleLogout = async () => {
     try {
-      await api.post("/logout");
+      await logoutAdmin();
     } catch {
       // Clear local session even if token already expired
     } finally {
-      clearAuthSession();
       navigate("/", { replace: true });
     }
   };

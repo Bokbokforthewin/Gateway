@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreIconRequest;
+use App\Http\Requests\UpdateIconRequest;
+use App\Http\Resources\IconResource;
 use App\Models\Icon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class IconController extends Controller
 {
@@ -15,51 +18,41 @@ class IconController extends Controller
             ->get();
 
         return response()->json([
-            'data' => $icons,
+            'data' => IconResource::collection($icons),
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreIconRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['nullable', 'string', 'max:255'],
-            'icon_key' => ['required', 'string', 'max:65535'],
-            'color' => ['required', 'string', 'max:255'],
-        ]);
-
-        $icon = Icon::create([
+        $validated = $request->validated();
+        $icon = DB::transaction(fn () => Icon::create([
             'name' => isset($validated['name']) && trim($validated['name']) !== ''
                 ? trim($validated['name'])
                 : null,
             'icon_key' => trim($validated['icon_key']),
             'color' => trim($validated['color']),
-        ]);
+        ]));
 
         return response()->json([
             'message' => 'Icon created successfully.',
-            'data' => $icon,
+            'data' => new IconResource($icon),
         ], 201);
     }
 
-    public function update(Request $request, Icon $icon): JsonResponse
+    public function update(UpdateIconRequest $request, Icon $icon): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['nullable', 'string', 'max:255'],
-            'icon_key' => ['required', 'string', 'max:65535'],
-            'color' => ['required', 'string', 'max:255'],
-        ]);
-
-        $icon->update([
+        $validated = $request->validated();
+        DB::transaction(fn () => $icon->update([
             'name' => isset($validated['name']) && trim($validated['name']) !== ''
                 ? trim($validated['name'])
                 : null,
             'icon_key' => trim($validated['icon_key']),
             'color' => trim($validated['color']),
-        ]);
+        ]));
 
         return response()->json([
             'message' => 'Icon updated successfully.',
-            'data' => $icon,
+            'data' => new IconResource($icon),
         ]);
     }
 
@@ -71,7 +64,7 @@ class IconController extends Controller
             ], 422);
         }
 
-        $icon->delete();
+        DB::transaction(fn () => $icon->delete());
 
         return response()->json([
             'message' => 'Icon deleted successfully.',

@@ -1,96 +1,58 @@
-/* global __APP_URL__ */
 import axios from 'axios';
 
-const AUTH_TOKEN_KEY = 'auth_token';
-const AUTH_USER_KEY = 'auth_user';
-
-const resolvedBaseUrl =
-  typeof __APP_URL__ !== 'undefined' && __APP_URL__
-    ? __APP_URL__
-    : '/api';
+const defaultApiUrl = import.meta.env.DEV ? 'http://localhost:8000/api' : '/api';
+const API_URL = (import.meta.env.VITE_API_URL || defaultApiUrl).replace(/\/+$/, '');
+const BACKEND_URL = (import.meta.env.VITE_BACKEND_URL || API_URL.replace(/\/api$/, '')).replace(/\/+$/, '');
 
 const api = axios.create({
-  baseURL: resolvedBaseUrl.replace(/\/+$/, ''),
-  timeout: 15000,
-  headers: {
-    Accept: 'application/json',
-    'X-Requested-With': 'XMLHttpRequest',
-  },
+    baseURL: API_URL,
+    timeout: 15000,
+    withCredentials: true,
+    withXSRFToken: true,
+    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
 });
 
-export const getAuthToken = () => localStorage.getItem(AUTH_TOKEN_KEY);
-
-export const setAuthSession = ({ token, user }) => {
-  if (token) {
-    localStorage.setItem(AUTH_TOKEN_KEY, token);
-  }
-  if (user) {
-    localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
-  }
+let csrfPromise;
+export const initializeCsrf = () => {
+    if (!csrfPromise) {
+        csrfPromise = axios.get(`${BACKEND_URL}/sanctum/csrf-cookie`, {
+            timeout: 15000,
+            withCredentials: true,
+            withXSRFToken: true,
+            headers: { Accept: 'application/json' },
+        }).catch((error) => {
+            csrfPromise = undefined;
+            throw error;
+        });
+    }
+    return csrfPromise;
 };
 
-export const clearAuthSession = () => {
-  localStorage.removeItem(AUTH_TOKEN_KEY);
-  localStorage.removeItem(AUTH_USER_KEY);
-};
+export const resetCsrf = () => { csrfPromise = undefined; };
 
-api.interceptors.request.use(
-  (config) => {
-    const token = getAuthToken();
-    if (token) {
-      config.headers = config.headers ?? {};
-      config.headers.Authorization = `Bearer ${token}`;
+api.interceptors.response.use((response) => response, (error) => {
+    if (error.response?.status === 401 && !error.config?.url?.endsWith('/login')) {
+        resetCsrf();
+        if (typeof window !== 'undefined' && window.location.pathname === '/admin') {
+            window.location.replace('/dev');
+        }
     }
-
-    if (config.data instanceof FormData && config.headers) {
-      delete config.headers['Content-Type'];
-    }
-
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const status = error.response?.status;
-    const requestUrl = error.config?.url ?? '';
-    const isLoginRequest = requestUrl.endsWith('/login');
-
-    if (status === 401 && !isLoginRequest) {
-      clearAuthSession();
-      if (window.location.pathname !== '/login') {
-        window.location.replace('/login');
-      }
-    }
-
     return Promise.reject(error);
-  }
-);
-
-export const pingBackend = async () => {
-  const { data } = await api.get('/ping');
-  return data;
-};
+});
 
 export const loginAdmin = async (credentials) => {
-  const { data } = await api.post('/login', credentials);
-  setAuthSession(data);
-  return data;
+    await initializeCsrf();
+    return (await api.post('/login', credentials)).data;
 };
 
-export const fetchCurrentAdmin = async () => {
-  const { data } = await api.get('/me');
-  return data;
-};
+export const fetchCurrentAdmin = async () => (await api.get('/me')).data;
 
 export const logoutAdmin = async () => {
-  try {
-    await api.post('/logout');
-  } finally {
-    clearAuthSession();
-  }
+    try {
+        await initializeCsrf();
+        await api.post('/logout');
+    }
+    finally { resetCsrf(); }
 };
 
 export default api;

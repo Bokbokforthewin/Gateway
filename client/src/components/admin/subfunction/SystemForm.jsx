@@ -65,7 +65,6 @@ export default function SystemForm({
   const [errors, setErrors] = useState({ fields: {}, message: "" });
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
-  const hasCustomSvg = Boolean(system?.icon?.svg_desc) && !system?.icon?.icon_key;
 
   async function resolveIconId() {
     if (!icon.touched) return icon.icon_id;
@@ -87,6 +86,25 @@ export default function SystemForm({
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const normalizedName = form.name.trim();
+    const normalizedDescription = form.description.trim();
+    let validUrl = false;
+    try {
+      const parsedUrl = new URL(form.url.trim());
+      validUrl = ["http:", "https:"].includes(parsedUrl.protocol);
+    } catch {
+      validUrl = false;
+    }
+    const clientErrors = {};
+    if (!normalizedName || normalizedName.length > 255) clientErrors.name = ["Name is required and must be at most 255 characters."];
+    if (!normalizedDescription || normalizedDescription.length > 2000) clientErrors.description = ["Description is required and must be at most 2000 characters."];
+    if (!validUrl || form.url.length > 2048) clientErrors.url = ["Enter a valid HTTP or HTTPS URL."];
+    if (!form.category_id) clientErrors.category_id = ["Select a category."];
+    if (!icon.icon_id && !icon.icon_key) clientErrors.icon_id = ["Select an icon."];
+    if (Object.keys(clientErrors).length) {
+      setErrors({ fields: clientErrors, message: "Check the highlighted fields." });
+      return;
+    }
     setBusy(true);
     setErrors({ fields: {}, message: "" });
     try {
@@ -112,7 +130,6 @@ export default function SystemForm({
     category: categories.find((c) => c.id === form.category_id)?.name ?? "",
     icon: {
       icon_key: icon.icon_key || null,
-      svg_desc: icon.touched ? null : system?.icon?.svg_desc,
       color: icon.color,
     },
   };
@@ -133,7 +150,7 @@ export default function SystemForm({
 
         <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
           <Field label="Name" htmlFor="sys-name" error={f.name}>
-            <Input id="sys-name" value={form.name} onChange={(e) => set("name")(e.target.value)} required />
+            <Input id="sys-name" value={form.name} onChange={(e) => set("name")(e.target.value)} required maxLength={255} />
           </Field>
           <Field label="Acronym" htmlFor="sys-acronym" error={f.acronym}>
             <Input
@@ -170,7 +187,6 @@ export default function SystemForm({
             <IconPicker
               iconKey={icon.icon_key}
               color={icon.color}
-              hasCustomSvg={hasCustomSvg && !icon.touched}
               onChange={(next) => setIcon((i) => ({ ...i, ...next, touched: true }))}
             />
           </Field>
@@ -184,6 +200,7 @@ export default function SystemForm({
             value={form.url}
             onChange={(e) => set("url")(e.target.value)}
             required
+            maxLength={2048}
           />
         </Field>
 
@@ -191,6 +208,8 @@ export default function SystemForm({
           <Textarea
             id="sys-desc"
             rows={3}
+            required
+            maxLength={2000}
             value={form.description}
             onChange={(e) => set("description")(e.target.value)}
           />

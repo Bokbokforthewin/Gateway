@@ -2,9 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Seeder;
 
 class AdminSeeder extends Seeder
@@ -14,16 +12,17 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::firstOrCreate([
-            'name' => 'Lowell Rich D. Bernardino',
-            'email' => 'ldbernardinonirchd@gmail.com',
-            'password' => Hash::make('richlylaw ay123'),
-            ]);
+        $name = (string) env('ADMIN_NAME');
+        $email = (string) env('ADMIN_EMAIL');
+        $password = (string) env('ADMIN_PASSWORD');
 
-        User::firstOrCreate([
-            'name' => 'ICTU Admin',
-            'email' => 'ictu@nir.doh.gov.ph',
-            'password' => Hash::make('nirchd2026p@$$c0d3'),
+        if ($name === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 16) {
+            throw new \RuntimeException('Set ADMIN_NAME, ADMIN_EMAIL, and an ADMIN_PASSWORD of at least 16 characters before seeding an administrator.');
+        }
+
+        User::updateOrCreate(['email' => $email], [
+            'name' => $name,
+            'password' => $password,
         ]);
     }
 }

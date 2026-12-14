@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
+use App\Http\Resources\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CategoryController extends Controller
 {
@@ -15,44 +18,27 @@ class CategoryController extends Controller
             ->get();
 
         return response()->json([
-            'data' => $categories,
+            'data' => CategoryResource::collection($categories),
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCategoryRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
-        ]);
-
-        $category = Category::create([
-            'name' => trim($validated['name']),
-        ]);
+        $category = DB::transaction(fn () => Category::create(['name' => trim($request->validated('name'))]));
 
         return response()->json([
             'message' => 'Category created successfully.',
-            'data' => $category,
+            'data' => new CategoryResource($category),
         ], 201);
     }
 
-    public function update(Request $request, Category $category): JsonResponse
+    public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                'unique:categories,name,' . $category->id,
-            ],
-        ]);
-
-        $category->update([
-            'name' => trim($validated['name']),
-        ]);
+        DB::transaction(fn () => $category->update(['name' => trim($request->validated('name'))]));
 
         return response()->json([
             'message' => 'Category updated successfully.',
-            'data' => $category,
+            'data' => new CategoryResource($category),
         ]);
     }
 
@@ -64,7 +50,7 @@ class CategoryController extends Controller
             ], 422);
         }
 
-        $category->delete();
+        DB::transaction(fn () => $category->delete());
 
         return response()->json([
             'message' => 'Category deleted successfully.',

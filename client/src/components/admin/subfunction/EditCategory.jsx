@@ -54,6 +54,7 @@ export default function EditCategory({
             name="name"
             type="text"
             required
+            maxLength={255}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Enter category name"

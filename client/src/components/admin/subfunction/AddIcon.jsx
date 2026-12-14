@@ -52,9 +52,7 @@ function getContrastTextColor(hexColor) {
 function renderIconCircle(rawValue, bgColor = DEFAULT_COLOR, size = 15) {
   if (!rawValue || typeof rawValue !== "string") return null;
   const trimmed = rawValue.trim();
-  const symbol = trimmed.startsWith("<svg") ? (
-    <span dangerouslySetInnerHTML={{ __html: trimmed }} />
-  ) : Icons[trimmed] ? (
+  const symbol = Icons[trimmed] ? (
     (() => {
       const IconComp = Icons[trimmed];
       return <IconComp size={size} strokeWidth={2} />;
@@ -117,7 +115,7 @@ export default function AddIcon({ saving = false, onSubmit }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLocalError("");
-    if (!form.icon_key.trim()) {
+    if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(form.icon_key.trim())) {
       setLocalError("Please pick an icon first.");
       return;
     }
@@ -332,6 +330,7 @@ export default function AddIcon({ saving = false, onSubmit }) {
             id="add-icon-name"
             name="name"
             type="text"
+            maxLength={255}
             placeholder="e.g. Fleet / Vehicle"
             value={form.name}
             onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}

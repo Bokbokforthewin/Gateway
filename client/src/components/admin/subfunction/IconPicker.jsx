@@ -27,7 +27,7 @@ const ALL_ICONS = Object.keys(Icons).filter(
 
 const prettify = (key) => key.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
 
-export default function IconPicker({ iconKey, color, hasCustomSvg, onChange }) {
+export default function IconPicker({ iconKey, color, onChange }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -46,7 +46,7 @@ export default function IconPicker({ iconKey, color, hasCustomSvg, onChange }) {
           <span className="flex min-w-0 items-center gap-2">
             <Current className="size-4 shrink-0" />
             <span className="truncate">
-              {iconKey ? prettify(iconKey) : hasCustomSvg ? "Custom icon (keep)" : "Choose an icon"}
+              {iconKey ? prettify(iconKey) : "Choose an icon"}
             </span>
             <span
               aria-hidden="true"

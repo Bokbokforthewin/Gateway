@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogIn, ShieldAlert } from "lucide-react";
-import api from "../../api/client.js";
+import { loginAdmin } from "../../api/client.js";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -82,18 +82,22 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    const normalizedEmail = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Enter a valid email address.");
+      return;
+    }
+    if (!password || password.length > 1024) {
+      setError("Enter a valid password.");
+      return;
+    }
     setSubmitting(true);
 
     try {
-      const { data } = await api.post("/login", {
-        email,
+      await loginAdmin({
+        email: normalizedEmail,
         password,
       });
-
-      localStorage.setItem("auth_token", data.token);
-      if (data.user) {
-        localStorage.setItem("auth_user", JSON.stringify(data.user));
-      }
 
       navigate("/admin", { replace: true });
     } catch (err) {
@@ -155,6 +159,7 @@ export default function Login() {
                 name="email"
                 type="email"
                 required
+                maxLength={255}
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -171,6 +176,7 @@ export default function Login() {
                 name="password"
                 type="password"
                 required
+                maxLength={1024}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

@@ -17,7 +17,7 @@ export default function AddCategory({ saving = false, onSubmit }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed) return;
+    if (!trimmed || trimmed.length > 255) return;
 
     const ok = await onSubmit({ name: trimmed });
     if (ok) {
@@ -44,6 +44,7 @@ export default function AddCategory({ saving = false, onSubmit }) {
           name="name"
           type="text"
           required
+          maxLength={255}
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="e.g. Health Information Systems"
